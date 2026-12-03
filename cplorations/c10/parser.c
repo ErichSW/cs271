@@ -100,6 +100,7 @@ char *extract_label(const char *line, char *label) {
  * -------------
  * add special hack symbols into hash table
  *
+ * return nothing (pass by reference)
  */
 void add_predefined_symbols() {
 	for (int i =0; i < NUM_PREDEFINED_SYMBOLS; i++) {	// 23 loops
@@ -136,6 +137,30 @@ bool parse_A_instruction (const char *line, a_instruction_type *instr) {
 	return true;
 }
 
+/* Function: parse_C_instruction
+ * -------------
+ * fill up a "c_instruction" with the contents of "line"
+ *
+ * return nothing (pass by reference)
+ */
+void parse_C_instruction(char *line, c_instruction_type *instr) {
+	
+	// split line by semicolon: e.g. "D=M+1;JGE" -> "D=M+1" and "JGE"
+	// split subline by equals: e.g. "D=M+1" -> "D" and "M+1"
+	
+	char *dest_string = strtok(line, "=");
+	char *comp_string = strtok(NULL, ";"); 	//use NULL because strtok remembers where it left off
+	char *jump_string = strtok(NULL, ";");
+	
+	int a_bit = 0;	// default
+	
+	instr->dest = str_to_destid(dest_string);
+	instr->comp = str_to_compid(comp_string, &a_bit);
+	instr->jump = str_to_jumpid(jump_string);
+	instr->a = a_bit;
+}
+
+/****************************/
 
 /** Primary Function: parser
  * -------------
@@ -143,9 +168,9 @@ bool parse_A_instruction (const char *line, a_instruction_type *instr) {
  *
  * file: pointer to FILE to parse
  *
- * returns: nothing
+ * returns: int stating number of instructions
  **/
-void parse(FILE *file){
+int parse(FILE *file, complete_instruction_type *instructions) {
 	
 	char line[MAX_LINE_LENGTH];
 	char label[MAX_LINE_LENGTH];
@@ -156,7 +181,6 @@ void parse(FILE *file){
 	add_predefined_symbols();
 	
 	while (fgets(line, sizeof(line), file)) {
-
 		line_num++;
 
 		if (instr_num > MAX_INSTRUCTIONS) {
@@ -165,6 +189,7 @@ void parse(FILE *file){
 
 		strip(line);
 
+		// Label handling
 		if (is_label(line)) {
 			extract_label(line, label);
 			strcpy(line, label);                       // for error messages
@@ -180,22 +205,51 @@ void parse(FILE *file){
 
 		} else if (*line != '\0') {
 			char inst_type;
+			
+			// A-Type instruction handling
 			if (is_Atype(line)) {
 				inst_type = 'A';
-				if (!parse_A_instruction(line, &instr.instruct.a)){
+				if (!parse_A_instruction(line, &instr.instruct.a)) {
 					exit_program(EXIT_INVALID_A_INSTR, line_num, line);
 				}
 				instr.type = A_Type;
+				
+				if (instr.instruct.a.is_addr == true) {
+					printf("A: %d\n", instr.instruct.a.addr.address);
+				} else {
+					printf("A: %s\n", instr.instruct.a.addr.label);
+				}
+			
+			// C-Type instruction handling
 			} else if (is_Ctype(line)) {
 				inst_type = 'C';
+				
+				//char *tmp_line[MAX_LINE_LENGTH];
+				//*tmp_line = strcpy(*tmp_line, line);
+				parse_C_instruction(line, &instr.instruct.c);
+				
+				if (instr.instruct.c.dest == -1) {
+					exit_program(EXIT_INVALID_C_DEST, line_num, line);
+				}
+				if (instr.instruct.c.comp == -1) {
+					exit_program(EXIT_INVALID_C_COMP, line_num, line);
+				}
+				if (instr.instruct.c.jump == -1) {
+					exit_program(EXIT_INVALID_C_JUMP, line_num, line);
+				}
+				instr.type = C_Type;
+				
+				printf("C: d=%d, c=%d, j=%d\n", 
+					instr.instruct.c.dest,
+					instr.instruct.c.comp,
+					instr.instruct.c.jump);
 			} else {
 				inst_type = '\0';
 			}
-			// temporary comment out
-			//printf("%u: %c  %s\n", instr_num, inst_type, line);
-			instr_num++;
+			
+			instructions[instr_num++] = instr;
 		}
 	}
-	//symtable_display_table();
 	
+	return instr_num;
 }

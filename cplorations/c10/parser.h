@@ -15,15 +15,6 @@
 #define MAX_HACK_ADDRESS  INT16_MAX
 #define MAX_INSTRUCTIONS  MAX_HACK_ADDRESS
 
-/** function prototypes **/
-char *strip(char *s);
-bool is_Atype(const char *line);	// const means read-only
-bool is_Ctype(const char *line);
-bool is_label(const char *line);
-char *extract_label(const char *line, char *label);
-void parse(FILE *file);
-void add_predefined_symbols();
-
 /* define new types */
 typedef int16_t hack_addr;
 typedef	int16_t opcode;
@@ -36,7 +27,7 @@ typedef enum instruction{
 } instruction_type;
 
 typedef struct c_instruction{
-	opcode a:1;
+	opcode a:1;		// a-bit is effectively type int16_t
 	opcode comp:7;
 	opcode dest:4;
 	opcode jump:4;
@@ -58,6 +49,15 @@ typedef struct complete_instruction{
 	instruction_type type;
 } complete_instruction_type;
 
+/** function prototypes **/
+char *strip(char *s);
+bool is_Atype(const char *line);	// const means read-only
+bool is_Ctype(const char *line);
+bool is_label(const char *line);
+char *extract_label(const char *line, char *label);
+void add_predefined_symbols();
 bool parse_A_instruction (const char *line, a_instruction_type *instr);
+void parse_C_instruction(char *line, c_instruction_type *instr);
+int parse(FILE *file, complete_instruction_type *instructions);
 
 #endif
