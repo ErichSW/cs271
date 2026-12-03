@@ -148,9 +148,15 @@ void parse_C_instruction(char *line, c_instruction_type *instr) {
 	// split line by semicolon: e.g. "D=M+1;JGE" -> "D=M+1" and "JGE"
 	// split subline by equals: e.g. "D=M+1" -> "D" and "M+1"
 	
-	char *dest_string = strtok(line, "=");
-	char *comp_string = strtok(NULL, ";"); 	//use NULL because strtok remembers where it left off
+	char *temp = strtok(line, ";");			// temp = everything before ';' (or the whole line if there's no ';')
 	char *jump_string = strtok(NULL, ";");
+	char *dest_string = strtok(temp, "=");	// split temp on '='
+	char *comp_string = strtok(NULL, "=");
+
+	if (comp_string == NULL) {				// If no '=', whole temp is computation
+		comp_string = dest_string;
+		dest_string = NULL;
+	}
 	
 	int a_bit = 0;	// default
 	
@@ -204,11 +210,11 @@ int parse(FILE *file, complete_instruction_type *instructions) {
 			symtable_insert(label, instr_num);         // address of NEXT instruction
 
 		} else if (*line != '\0') {
-			char inst_type;
+			//char inst_type;
 			
 			// A-Type instruction handling
 			if (is_Atype(line)) {
-				inst_type = 'A';
+				//inst_type = 'A';
 				if (!parse_A_instruction(line, &instr.instruct.a)) {
 					exit_program(EXIT_INVALID_A_INSTR, line_num, line);
 				}
@@ -222,11 +228,11 @@ int parse(FILE *file, complete_instruction_type *instructions) {
 			
 			// C-Type instruction handling
 			} else if (is_Ctype(line)) {
-				inst_type = 'C';
+				//inst_type = 'C';
 				
-				//char *tmp_line[MAX_LINE_LENGTH];
-				//*tmp_line = strcpy(*tmp_line, line);
-				parse_C_instruction(line, &instr.instruct.c);
+				char tmp_line[MAX_LINE_LENGTH];
+				strcpy(tmp_line, line);
+				parse_C_instruction(tmp_line, &instr.instruct.c);
 				
 				if (instr.instruct.c.dest == -1) {
 					exit_program(EXIT_INVALID_C_DEST, line_num, line);
@@ -244,7 +250,7 @@ int parse(FILE *file, complete_instruction_type *instructions) {
 					instr.instruct.c.comp,
 					instr.instruct.c.jump);
 			} else {
-				inst_type = '\0';
+				//inst_type = '\0';
 			}
 			
 			instructions[instr_num++] = instr;

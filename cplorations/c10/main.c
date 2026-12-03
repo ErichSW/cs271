@@ -27,9 +27,9 @@ int main(int argc, const char *argv[]) {
 	}	
 	
 	int num_instructions = parse(file, instructions);	// call function 'parse'
-	symtable_print_labels();
+	// symtable_print_labels();
 	fclose (file);										// close file pointer
 	free(instructions);
 }
 
-// a
+// aa

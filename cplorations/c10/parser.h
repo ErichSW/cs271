@@ -28,7 +28,7 @@ typedef enum instruction{
 
 typedef struct c_instruction{
 	opcode a:1;		// a-bit is effectively type int16_t
-	opcode comp:7;
+	opcode comp:8;
 	opcode dest:4;
 	opcode jump:4;
 } c_instruction_type;

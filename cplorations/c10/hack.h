@@ -86,6 +86,7 @@ typedef enum dest_id {
 
 typedef enum comp_id {
 	COMP_INVALID = -1,
+	// a-bit 0 values
 	COMP_00 = 42,		// 0
 	COMP_01 = 63,		// 1
 	COMP_02 = 58,		// -1
@@ -104,16 +105,17 @@ typedef enum comp_id {
 	COMP_15 = 7,		// A-D
 	COMP_16 = 0,		// D&A
 	COMP_17 = 21,		// D|A
-	COMP_18 = 112,		// M
-	COMP_19 = 113,		// !M
-	COMP_20 = 115,		// -M
-	COMP_21 = 119,		// M+1
-	COMP_22 = 114,		// M-1
-	COMP_23 = 66,		// D+M
-	COMP_24 = 83,		// D-M
-	COMP_25 = 71,		// M-D
-	COMP_26 = 64,		// D&M
-	COMP_27 = 85,		// D|M
+	// a-bit 1 values
+	COMP_18 = 48,		// M
+	COMP_19 = 49,		// !M
+	COMP_20 = 51,		// -M
+	COMP_21 = 55,		// M+1
+	COMP_22 = 50,		// M-1
+	COMP_23 = 2,		// D+M
+	COMP_24 = 19,		// D-M
+	COMP_25 = 7,		// M-D
+	COMP_26 = 0,		// D&M
+	COMP_27 = 21,		// D|M
 } comp_id_t;
 
 static inline jump_id_t str_to_jumpid(const char *s) {
@@ -121,19 +123,19 @@ static inline jump_id_t str_to_jumpid(const char *s) {
 	
 	if (s == NULL) {
 		id = JMP_NULL;
-	} else if (strcmp(s,"JGT")) {
+	} else if (!strcmp(s,"JGT")) {
 		id = JMP_0;
-	} else if (strcmp(s,"JEQ")) {
+	} else if (!strcmp(s,"JEQ")) {
 		id = JMP_1;
-	} else if (strcmp(s,"JGE")) {
+	} else if (!strcmp(s,"JGE")) {
 		id = JMP_2;
-	} else if (strcmp(s,"JLT")) {
+	} else if (!strcmp(s,"JLT")) {
 		id = JMP_3;
-	} else if (strcmp(s,"JNE")) {
+	} else if (!strcmp(s,"JNE")) {
 		id = JMP_4;
-	} else if (strcmp(s,"JLE")) {
+	} else if (!strcmp(s,"JLE")) {
 		id = JMP_5;
-	} else if (strcmp(s,"JMP")) {
+	} else if (!strcmp(s,"JMP")) {
 		id = JMP_6;
 	}
 	return id;
@@ -144,19 +146,19 @@ static inline dest_id_t str_to_destid(const char *s) {
 	
 	if (s == NULL) {
 		id = DEST_NULL;
-	} else if (strcmp(s,"M")) {
+	} else if (!strcmp(s,"M")) {
 		id = DEST_0;
-	} else if (strcmp(s,"D")) {
+	} else if (!strcmp(s,"D")) {
 		id = DEST_1;
-	} else if (strcmp(s,"MD")) {
+	} else if (!strcmp(s,"MD")) {
 		id = DEST_2;
-	} else if (strcmp(s,"A")) {
+	} else if (!strcmp(s,"A")) {
 		id = DEST_3;
-	} else if (strcmp(s,"AM")) {
+	} else if (!strcmp(s,"AM")) {
 		id = DEST_4;
-	} else if (strcmp(s,"AD")) {
+	} else if (!strcmp(s,"AD")) {
 		id = DEST_5;
-	} else if (strcmp(s,"AMD")) {
+	} else if (!strcmp(s,"AMD")) {
 		id = DEST_6;
 	}
 	return id;
@@ -166,70 +168,70 @@ static inline comp_id_t str_to_compid(const char *s, int *a) {
 	comp_id_t id = COMP_INVALID;
 	
 	*a = 0;
-	if (strcmp(s,"0")) {
+	if (!strcmp(s,"0")) {
 		id = COMP_00;
-	} else if (strcmp(s,"1")) {
+	} else if (!strcmp(s,"1")) {
 		id = COMP_01;
-	} else if (strcmp(s,"-1")) {
+	} else if (!strcmp(s,"-1")) {
 		id = COMP_02;
-	} else if (strcmp(s,"D")) {
+	} else if (!strcmp(s,"D")) {
 		id = COMP_03;
-	} else if (strcmp(s,"A")) {
+	} else if (!strcmp(s,"A")) {
 		id = COMP_04;
-	} else if (strcmp(s,"!D")) {
+	} else if (!strcmp(s,"!D")) {
 		id = COMP_05;
-	} else if (strcmp(s,"!A")) {
+	} else if (!strcmp(s,"!A")) {
 		id = COMP_06;
-	} else if (strcmp(s,"-D")) {
+	} else if (!strcmp(s,"-D")) {
 		id = COMP_07;
-	} else if (strcmp(s,"-A")) {
+	} else if (!strcmp(s,"-A")) {
 		id = COMP_08;
-	} else if (strcmp(s,"D+1")) {
+	} else if (!strcmp(s,"D+1")) {
 		id = COMP_09;
-	} else if (strcmp(s,"A+1")) {
+	} else if (!strcmp(s,"A+1")) {
 		id = COMP_10;
-	} else if (strcmp(s,"D-1")) {
+	} else if (!strcmp(s,"D-1")) {
 		id = COMP_11;
-	} else if (strcmp(s,"A-1")) {
+	} else if (!strcmp(s,"A-1")) {
 		id = COMP_12;
-	} else if (strcmp(s,"D+A")) {
+	} else if (!strcmp(s,"D+A")) {
 		id = COMP_13;
-	} else if (strcmp(s,"D-A")) {
+	} else if (!strcmp(s,"D-A")) {
 		id = COMP_14;
-	} else if (strcmp(s,"A-D")) {
+	} else if (!strcmp(s,"A-D")) {
 		id = COMP_15;
-	} else if (strcmp(s,"D&A")) {
+	} else if (!strcmp(s,"D&A")) {
 		id = COMP_16;
-	} else if (strcmp(s,"D|A")) {
+	} else if (!strcmp(s,"D|A")) {
 		id = COMP_17;
-	} else if (strcmp(s,"M")) {
+	} else if (!strcmp(s,"M")) {
 		id = COMP_18;
 		*a = 1;
-	} else if (strcmp(s,"!M")) {
+	} else if (!strcmp(s,"!M")) {
 		id = COMP_19;
 		*a = 1;
-	} else if (strcmp(s,"-M")) {
+	} else if (!strcmp(s,"-M")) {
 		id = COMP_20;
 		*a = 1;
-	} else if (strcmp(s,"M+1")) {
+	} else if (!strcmp(s,"M+1")) {
 		id = COMP_21;
 		*a = 1;
-	} else if (strcmp(s,"M-1")) {
+	} else if (!strcmp(s,"M-1")) {
 		id = COMP_22;
 		*a = 1;
-	} else if (strcmp(s,"D+M")) {
+	} else if (!strcmp(s,"D+M")) {
 		id = COMP_23;
 		*a = 1;
-	} else if (strcmp(s,"D-M")) {
+	} else if (!strcmp(s,"D-M")) {
 		id = COMP_24;
 		*a = 1;
-	} else if (strcmp(s,"M-D")) {
+	} else if (!strcmp(s,"M-D")) {
 		id = COMP_25;
 		*a = 1;
-	} else if (strcmp(s,"D&M")) {
+	} else if (!strcmp(s,"D&M")) {
 		id = COMP_26;
 		*a = 1;
-	} else if (strcmp(s,"D|M")) {
+	} else if (!strcmp(s,"D|M")) {
 		id = COMP_27;
 		*a = 1;
 	}
